@@ -1,9 +1,23 @@
+<div align="center">
+
 # 🎲 Random Plans Bogotá
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?logo=vercel&logoColor=white)](https://calendario-randomplans.vercel.app)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Supabase](https://img.shields.io/badge/Supabase-Realtime-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com/)
+[![Tests](https://img.shields.io/badge/Vitest-8_passing-10b981?logo=vitest&logoColor=white)](#pruebas-y-calidad)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](LICENSE)
 
 > **"Caos organizado 🎲"**  
 > Planes reales para gente real en Bogotá. Comunidad +18 para conocer gente nueva, salir de la rutina y hacer planes que normalmente no harías solo.
 
-Aplicación web moderna, responsive (mobile-first) y de alto rendimiento creada con **React 19**, **Vite**, **TypeScript**, **Tailwind CSS v4** y **Lucide React**, lista para desplegar en **Vercel**.
+**[Ver Demo en Vivo](https://calendario-randomplans.vercel.app)** · [Características](#-características-principales) · [Inicio Rápido](#-inicio-rápido-en-local) · [Persistencia y Supabase](#-persistencia-dual-supabase--localstorage) · [Pruebas](#pruebas-y-calidad)
+
+</div>
+
+Aplicación web moderna, responsive (mobile-first) y de alto rendimiento creada con **React 19**, **Vite 8**, **TypeScript**, **Tailwind CSS v4**, **Supabase** y **Lucide React**, desplegada en **Vercel**.
 
 ---
 
@@ -86,39 +100,37 @@ Aplicación web moderna, responsive (mobile-first) y de alto rendimiento creada 
    npm run preview
    ```
 
-5. **Ejecutar análisis de linter**:
+5. **Ejecutar pruebas unitarias y linter**:
    ```bash
+   npm test
    npm run lint
    ```
 
 ---
 
-## ☁️ Despliegue en Vercel
+## 🧪 Pruebas y Calidad
 
-El proyecto ya cuenta con el archivo `vercel.json` configurado para gestionar las rutas SPA (`/` y `/admin`).
+El proyecto incluye pruebas unitarias con **Vitest** (`src/utils/dateUtils.test.ts` y `src/services/eventsService.test.ts`) y análisis estático con **Oxlint**:
 
-### Opción 1: Conectar Repositorio en Vercel
-1. Sube este proyecto a tu repositorio de GitHub / GitLab.
-2. Entra a [vercel.com](https://vercel.com) y pulsa **"Add New Project"**.
-3. Selecciona tu repositorio.
-4. Vercel detectará automáticamente **Vite** como framework:
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-5. Haz clic en **Deploy**. ¡Listo!
-
-### Opción 2: Usar Vercel CLI
 ```bash
-npm i -g vercel
-vercel
+npm test      # 8 pruebas unitarias (fechas, calendario y CRUD/respaldo JSON)
+npm run lint  # Oxlint sin errores ni advertencias
+npm run build # Verificación estricta de TypeScript (tsc -b) + build de Vite
 ```
 
 ---
 
-## 🔌 Conexión Futura a Base de Datos (Supabase / Firebase)
+## ☁️ Despliegue en Vercel
 
-La capa de datos está completamente **desacoplada** de los componentes en `src/services/eventsService.ts` mediante el patrón repositorio:
+El proyecto ya está desplegado en [calendario-randomplans.vercel.app](https://calendario-randomplans.vercel.app) y cuenta con `vercel.json` para reescritura SPA (`/` y `/admin`).
 
-```
+---
+
+## 🔌 Persistencia Dual (Supabase + `localStorage`)
+
+La capa de datos está completamente **desacoplada** en `src/services/eventsService.ts` mediante el patrón repositorio y opera en **modo dual automático**:
+
+```text
 Componentes UI (Calendar, EventCard, AdminDashboard)
                          │
                          ▼
@@ -126,27 +138,19 @@ Componentes UI (Calendar, EventCard, AdminDashboard)
                          │
         ┌────────────────┴────────────────┐
         ▼                                 ▼
-localStorage (Actual)            Supabase / Firebase (Futuro)
+Supabase Realtime (si hay .env)    localStorage (fallback local)
 ```
 
-Para conectar Supabase o Firebase en el futuro:
-1. Instala el cliente correspondiente (ej. `@supabase/supabase-js` o `firebase`).
-2. Edita `src/services/eventsService.ts` y reemplaza la lectura/escritura de `localStorage` por las consultas a tu base de datos:
+### Variables de Entorno (opcionales para sincronización en la nube)
 
-```ts
-// Ejemplo con Supabase:
-async getEvents(): Promise<PlanEvent[]> {
-  const { data, error } = await supabase
-    .from('events')
-    .select('*')
-    .order('date', { ascending: true })
-  
-  if (error) throw error
-  return data as PlanEvent[]
-}
+Copia `.env.example` a `.env` (o configúralas en **Vercel → Environment Variables**):
+
+```env
+VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
+VITE_SUPABASE_ANON_KEY=tu-anon-key-aqui
 ```
 
-¡Toda la interfaz continuará funcionando exactamente igual sin tener que cambiar un solo componente!
+Si no se configuran estas variables, la aplicación funciona de inmediato usando los eventos semilla y `localStorage`. El archivo [`.env.example`](.env.example) incluye el script SQL completo para crear la tabla `events` en Supabase.
 
 ---
 
@@ -192,5 +196,13 @@ async getEvents(): Promise<PlanEvent[]> {
 ├── package.json
 ├── tsconfig.json
 ├── vercel.json                      # Configuración de reescritura para Vercel SPA
-└── vite.config.ts                   # Configuración de Vite con Tailwind CSS
+├── vite.config.ts                   # Configuración de Vite con Tailwind CSS
+└── LICENSE
 ```
+
+---
+
+## 👨‍💻 Autor y Licencia
+
+**Juan Sebastián Sandoval** ([@Sebas0317](https://github.com/Sebas0317)) — Bogotá, Colombia.  
+Distribuido bajo la [Licencia MIT](LICENSE).
